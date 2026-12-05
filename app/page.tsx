@@ -1,12 +1,6 @@
 import Link from 'next/link';
 import { BASE, SITE } from '@/lib/config';
-
-const GAMES = [
-  { e: '🔥', name: 'Free Fire', cur: 'Diamantes' },
-  { e: '🎯', name: 'PUBG Mobile', cur: 'UC' },
-  { e: '⚔️', name: 'Mobile Legends', cur: 'Diamantes' },
-  { e: '👑', name: 'Honor of Kings', cur: 'Tokens' },
-];
+import ShopGrid from '@/components/ShopGrid';
 
 const STEPS = [
   { t: 'Elige tu paquete', d: 'Precios claros en Bs.' },
@@ -62,15 +56,7 @@ export default function Home() {
         <section>
           <h2>Juegos disponibles</h2>
           <p className="sub">Con el bono de regalo ya incluido en cada paquete.</p>
-          <div className="games">
-            {GAMES.map((g) => (
-              <div className="card" key={g.name}>
-                <div className="e">{g.e}</div>
-                <b>{g.name}</b>
-                <span>{g.cur}</span>
-              </div>
-            ))}
-          </div>
+          <ShopGrid />
         </section>
 
         <section id="como-funciona">
