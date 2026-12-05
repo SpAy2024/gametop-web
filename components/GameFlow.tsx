@@ -8,6 +8,7 @@ import RequireLogin from './RequireLogin';
 import { usePriceOverrides, useAuth } from '@/lib/auth';
 import { apiPost } from '@/lib/api';
 import { firebaseAuth, firestore } from '@/lib/firebase';
+import { useGameMedia } from '@/lib/media';
 import { formatBs, gameById, packDescription, packLabel, packsFor, type Pack } from '@/lib/catalog';
 
 type Check = { status: 'idle' | 'checking' | 'valid' | 'invalid' | 'unavailable'; name?: string; message?: string };
@@ -17,6 +18,8 @@ export default function GameFlow({ gameId }: { gameId: string }) {
   const router = useRouter();
   const { profile } = useAuth();
   const overrides = usePriceOverrides();
+  const media = useGameMedia()[gameId];
+  const cover = media?.coverUrl ?? media?.posterUrl ?? null;
   const packs = useMemo(() => packsFor(game, overrides), [game, overrides]);
 
   const [step, setStep] = useState(1);
@@ -73,7 +76,7 @@ export default function GameFlow({ gameId }: { gameId: string }) {
   }
 
   return (
-    <>
+    <div className="narrow">
       <div className="phead">
         <Link href="/tienda/" className="back" aria-label="Volver">←</Link>
         <div><h1 className="ptitle">Recargar {game.name}</h1></div>
@@ -84,7 +87,9 @@ export default function GameFlow({ gameId }: { gameId: string }) {
       {step === 1 && (
         <>
           <div className="gbanner" style={{ background: `linear-gradient(135deg, ${game.color}73, ${game.color}1a)` }}>
-            <span>{game.emoji}</span><div><b>{game.name}</b><small>Recarga de {game.currency}</small></div>
+            {cover && <img className="gbcover" src={cover} alt="" />}
+            <div className="gbshade" />
+            <div className="gbtext">{!cover && <span className="gbem">{game.emoji}</span>}<div><b>{game.name}</b><small>Recarga de {game.currency}</small></div></div>
           </div>
           <h2 className="h2s">Elige tu paquete</h2>
           <div className="packs">
@@ -147,6 +152,6 @@ export default function GameFlow({ gameId }: { gameId: string }) {
           <p className="muted small center">Después de crear el pedido podrás pagarlo con QR.</p>
         </RequireLogin>
       )}
-    </>
+    </div>
   );
 }

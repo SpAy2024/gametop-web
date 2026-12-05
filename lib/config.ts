@@ -2,9 +2,9 @@
 export const SITE = {
   name: 'GameTop Bolivia',
   /** Correo de soporte (se muestra en el sitio y en la política de privacidad). */
-  email: 'alexvillanuevasoto@gmail.com',
+  email: 'CORREO_AQUI',
   /** Enlace de descarga (APK o Play Store). Vacío = botón "Próximamente". */
-  apkUrl: 'https://www.mediafire.com/file/quh49b1x3npfxe7/GameTopBolivia_v8.1.7.0.apk/file',
+  apkUrl: '',
 };
 
 /** Servidor de pagos y recargas (el mismo que usa la app). */
@@ -15,11 +15,17 @@ export const API_URL = 'https://gametop-05fk.onrender.com';
  * Consola de Firebase > Configuración del proyecto > Tus apps > Agregar app web (</>) > "firebaseConfig".
  */
 export const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyDWEBD9XK5KdHP9d-h3HUQxCq65PVCBRL4',
+  apiKey: 'PEGA_AQUI_apiKey',
   authDomain: 'gamerbolivia-8c2d1.firebaseapp.com',
   projectId: 'gamerbolivia-8c2d1',
-  appId: '1:831642699292:web:a49d07bde6fd1ecc69c1d9',
+  appId: 'PEGA_AQUI_appId',
 };
+
+/**
+ * Realtime Database donde guardas las portadas y pósters (el mismo valor de FIREBASE_DATABASE_URL en Render).
+ * Se ven en la web las imágenes que cargues desde el panel Admin de la app. Sin barra final.
+ */
+export const DATABASE_URL = 'https://gamerbolivia-8c2d1-default-rtdb.firebaseio.com';
 
 /** Solo si activaste App Check obligatorio en el servidor (APP_CHECK_REQUIRED=true): clave reCAPTCHA v3. */
 export const RECAPTCHA_SITE_KEY = '';

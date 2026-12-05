@@ -22,13 +22,14 @@ function Inner({ orderId }: { orderId: string }) {
   const [msg, setMsg] = useState('');
   const [left, setLeft] = useState(0);
   const alive = useRef(true);
+  const [ttl, setTtl] = useState(1800);
 
   const requestQr = useCallback(async () => {
     setPhase('loading'); setMsg('');
     try {
       const r = await apiPost<Qr>('/api/payments/qr', { orderId });
       if (!alive.current) return;
-      setQr(r); setPhase('qr');
+      setQr(r); setTtl(Math.max(60, Math.floor((r.expiresAtMs - Date.now()) / 1000))); setPhase('qr');
     } catch (e) {
       if (!alive.current) return;
       setMsg(e instanceof Error ? e.message : 'No pudimos generar el QR.'); setPhase('error');
@@ -82,7 +83,7 @@ function Inner({ orderId }: { orderId: string }) {
   const ss = String(left % 60).padStart(2, '0');
 
   return (
-    <>
+    <div className="narrow wide">
       <div className="phead"><Link href="/pedidos/" className="back" aria-label="Volver">←</Link>
         <div><h1 className="ptitle">Pagar con QR</h1><small className="muted">Pedido {orderCode(orderId)}</small></div></div>
 
@@ -96,20 +97,33 @@ function Inner({ orderId }: { orderId: string }) {
         <button className="btn" onClick={requestQr}>Generar nuevo QR</button></div>)}
 
       {phase === 'qr' && qr && (
-        <>
-          <div className="panel center">
-            <small className="muted">{order?.gameName} · {order?.packageDescription}</small>
-            <div className="amount">{formatBs(qr.amount)}</div>
-          </div>
-          <div className="qrbox"><img src={img(qr.qrImage)} alt={`Código QR para pagar ${formatBs(qr.amount)}`} /></div>
-          <p className="center timer">Vence en {mm}:{ss}</p>
-          <div className="panel note">
-            <b>Cómo pagar</b><br />1. Abre la app de tu banco.<br />2. Elige pagar con QR y escanea este código (desde otro dispositivo) o descarga la imagen y súbela desde tu app.<br />3. Confirma el monto. Esta pantalla se actualiza sola al recibir el pago.
-          </div>
-          <a className="btn ghost wide" download={`GameTop-${qr.orderCode || 'QR'}.png`} href={img(qr.qrImage)}>Guardar QR como imagen</a>
-        </>
+        <div className="paygrid">
+          <section className="qrcard">
+            <div className="qrtop">
+              <small>{order?.gameName} · {order?.packageDescription}</small>
+              <div className="amount">{formatBs(qr.amount)}</div>
+            </div>
+            <div className="qrframe"><img src={img(qr.qrImage)} alt={`Código QR para pagar ${formatBs(qr.amount)}`} /></div>
+            <div className="qrtimer">
+              <div className="bar"><i style={{ width: `${Math.min(100, (left / ttl) * 100)}%` }} /></div>
+              <span>Vence en <b>{mm}:{ss}</b></span>
+            </div>
+            <a className="btn ghost wide" download={`GameTop-${qr.orderCode || 'QR'}.png`} href={img(qr.qrImage)}>⬇ Guardar QR como imagen</a>
+          </section>
+
+          <section className="howto">
+            <h2>Cómo pagar</h2>
+            <ol>
+              <li><b>Abre la app de tu banco</b><span>Entra a la opción de pagar con QR.</span></li>
+              <li><b>Escanea el código</b><span>Desde otro dispositivo, o sube la imagen guardada desde tu galería.</span></li>
+              <li><b>Confirma el monto</b><span>Esta pantalla se actualiza sola cuando recibimos el pago.</span></li>
+            </ol>
+            <div className="secure">🔒 Pago seguro con QR bancario. Nunca te pedimos contraseñas.</div>
+            <div className="orderline"><span>Pedido</span><b>{orderCode(orderId)}</b></div>
+          </section>
+        </div>
       )}
-    </>
+    </div>
   );
 }
 
