@@ -4,7 +4,7 @@ export const SITE = {
   /** Correo de soporte (se muestra en el sitio y en la política de privacidad). */
   email: 'alexvillanuevasoto@gmail.com',
   /** Enlace de descarga (APK o Play Store). Vacío = botón "Próximamente". */
-  apkUrl: 'https://www.mediafire.com/file/quh49b1x3npfxe7/GameTopBolivia_v8.1.7.0.apk/file',
+  apkUrl: "https://play.google.com/store/apps/details?id=com.gametopbolivia.app",
 };
 
 /** Servidor de pagos y recargas (el mismo que usa la app). */
