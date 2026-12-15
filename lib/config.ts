@@ -15,10 +15,10 @@ export const API_URL = 'https://gametop-05fk.onrender.com';
  * Consola de Firebase > Configuración del proyecto > Tus apps > Agregar app web (</>) > "firebaseConfig".
  */
 export const FIREBASE_CONFIG = {
-  apiKey: 'PEGA_AQUI_apiKey',
+  apiKey: 'AIzaSyDWEBD9XK5KdHP9d-h3HUQxCq65PVCBRL4',
   authDomain: 'gamerbolivia-8c2d1.firebaseapp.com',
   projectId: 'gamerbolivia-8c2d1',
-  appId: 'PEGA_AQUI_appId',
+  appId: '1:831642699292:web:a49d07bde6fd1ecc69c1d9',
 };
 
 /**
