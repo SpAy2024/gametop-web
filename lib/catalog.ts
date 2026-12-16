@@ -13,6 +13,10 @@ export const GAMES: Game[] = [
   { id: 'pubg_mobile', name: 'PUBG Mobile', emoji: '🎯', currency: 'UC', color: '#F9A341', zone: false },
   { id: 'mobile_legends', name: 'Mobile Legends', emoji: '⚔️', currency: 'Diamantes', color: '#8B5CF6', zone: true },
   { id: 'honor_of_kings', name: 'Honor of Kings', emoji: '👑', currency: 'Tokens', color: '#F5B83D', zone: false },
+  { id: 'arena_breakout', name: 'Arena Breakout', emoji: '🪖', currency: 'Bonds', color: '#84CC16', zone: false },
+  { id: 'blood_strike', name: 'Blood Strike', emoji: '🩸', currency: 'Gold', color: '#F43F5E', zone: false },
+  { id: 'onmyoji_arena', name: 'Onmyoji Arena', emoji: '🎴', currency: 'Jade', color: '#14B8A6', zone: false },
+  { id: 'mobile_legends_adventure', name: 'Mobile Legends: Adventure', emoji: '🗡️', currency: 'M-Cash', color: '#F59E0B', zone: true },
 ];
 
 const ROWS: Record<string, Array<[number, number]>> = {
@@ -23,6 +27,10 @@ const ROWS: Record<string, Array<[number, number]>> = {
     [625, 138], [1860, 416], [3099, 694], [4649, 1046], [7740, 1738],
   ],
   honor_of_kings: [[16, 3], [80, 13], [240, 38], [400, 62], [560, 87], [800, 124], [1200, 186], [2400, 372]],
+  arena_breakout: [[60, 12], [310, 60], [630, 119], [1580, 298], [3200, 596], [6500, 1190]],
+  blood_strike: [[51, 6], [100, 12], [300, 34], [500, 57], [1000, 114], [2000, 227], [5000, 568]],
+  onmyoji_arena: [[60, 14], [300, 69], [680, 138], [1280, 275], [3280, 688], [6480, 1375]],
+  mobile_legends_adventure: [[1499, 195], [1999, 254], [2999, 390], [4999, 605], [9999, 1209], [10999, 1321], [32999, 3996], [65999, 7991]],
 };
 
 const BONUS: Record<string, Record<number, number>> = {
@@ -30,6 +38,8 @@ const BONUS: Record<string, Record<number, number>> = {
   pubg_mobile: { 300: 25, 600: 60, 1500: 300, 3000: 850, 6000: 2100 },
   mobile_legends: { 50: 5, 78: 8, 150: 15, 156: 16, 234: 23, 625: 81, 1860: 335, 3099: 589, 4649: 883, 7740: 1548 },
   honor_of_kings: { 800: 30, 1200: 45, 2400: 108 },
+  arena_breakout: { 60: 6, 310: 25, 630: 45, 1580: 110, 3200: 200, 6500: 320 },
+  blood_strike: { 100: 5, 300: 20, 500: 40, 1000: 100, 2000: 260, 5000: 800 },
 };
 
 export interface Pack {
