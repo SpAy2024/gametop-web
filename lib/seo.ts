@@ -11,4 +11,4 @@ export const SITE_URL = `${ORIGIN}${BASE}`; // sin barra final
 export const SEO_TITLE = 'GameTop Bolivia — Recargas de juegos en Bolivia con QR';
 export const SEO_DESCRIPTION =
   'Recarga Free Fire, PUBG Mobile, Mobile Legends, Honor of Kings y más en bolivianos. Elige tu paquete, paga con el QR de tu banco y recibe la recarga en tu cuenta.';
-export const OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const OG_IMAGE = `${SITE_URL}/img/og-image.png`;
