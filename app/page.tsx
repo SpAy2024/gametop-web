@@ -1,6 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BASE, SITE } from '@/lib/config';
+import { SEO_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import ShopGrid from '@/components/ShopGrid';
+
+// El enlace canónico va aquí (y no en el layout) para que cada página tenga el suyo.
+export const metadata: Metadata = { alternates: { canonical: `${SITE_URL}/` } };
 
 const STEPS = [
   { t: 'Elige tu paquete', d: 'Precios claros en Bs.' },
@@ -19,13 +24,59 @@ const FAQ = [
     a: 'No. Solo necesitas tu ID de jugador (y el Zone ID en Mobile Legends).',
   },
   { q: '¿Cómo pago?', a: 'Con el código QR desde la app de tu banco en Bolivia, en bolivianos.' },
+  {
+    q: '¿Qué juegos puedo recargar?',
+    a: 'Free Fire, PUBG Mobile, Mobile Legends, Honor of Kings y otros que vamos sumando. Los ves todos en la tienda, con el precio de cada paquete en bolivianos.',
+  },
+  {
+    q: '¿Qué hago si mi recarga no llega?',
+    a: 'Escríbenos a nuestro correo de soporte con el código de tu pedido (empieza con GT-). Lo revisamos y lo resolvemos.',
+  },
 ];
+
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#org`,
+      name: 'GameTop Bolivia',
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/img/icono.png`,
+      email: SITE.email,
+      areaServed: { '@type': 'Country', name: 'Bolivia' },
+      sameAs: SITE.apkUrl ? [SITE.apkUrl] : [],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#web`,
+      url: `${SITE_URL}/`,
+      name: 'GameTop Bolivia',
+      description: SEO_DESCRIPTION,
+      inLanguage: 'es-BO',
+      publisher: { '@id': `${SITE_URL}/#org` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ],
+};
 
 const img = (n: string) => `${BASE}/img/${n}`;
 
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Se escapa "<" para que ningún texto pueda cerrar la etiqueta <script>.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, '\\u003c') }}
+      />
       <div className="wrap">
         <nav>
           <a className="logo" href="#">
