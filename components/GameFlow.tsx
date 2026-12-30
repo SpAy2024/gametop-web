@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import RequireLogin from './RequireLogin';
 import { usePriceOverrides, useAuth } from '@/lib/auth';
@@ -22,7 +22,7 @@ export default function GameFlow({ gameId }: { gameId: string }) {
   const cover = media?.coverUrl ?? media?.posterUrl ?? null;
   const packs = useMemo(() => packsFor(game, overrides), [game, overrides]);
 
-  const [step, setStep] = useState(1);
+  const [view, setView] = useState<'select' | 'confirm'>('select');
   const [pack, setPack] = useState<Pack | null>(null);
   const [playerId, setPlayerId] = useState('');
   const [zoneId, setZoneId] = useState('');
@@ -32,7 +32,10 @@ export default function GameFlow({ gameId }: { gameId: string }) {
 
   const idOk = /^\d{5,20}$/.test(playerId);
   const zoneOk = !game.zone || /^\d{1,6}$/.test(zoneId);
-  const labels = ['Paquete', 'Tu cuenta', 'Confirmar'];
+  const dataOk = idOk && zoneOk;
+  const ready = !!pack && dataOk;
+
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [view]);
 
   async function verify() {
     if (!pack) return;
@@ -47,6 +50,13 @@ export default function GameFlow({ gameId }: { gameId: string }) {
     } catch {
       setCheck({ status: 'unavailable' });
     }
+  }
+
+  function buy() {
+    if (!ready) return;
+    setErr('');
+    setView('confirm');
+    verify();
   }
 
   async function createOrder() {
@@ -75,83 +85,115 @@ export default function GameFlow({ gameId }: { gameId: string }) {
     }
   }
 
+  const barHint = !pack ? 'Elige un paquete' : !dataOk ? 'Completa tu ID de jugador' : packLabel(pack);
+
   return (
-    <div className="narrow">
-      <div className="phead">
-        <Link href="/tienda/" className="back" aria-label="Volver">←</Link>
-        <div><h1 className="ptitle">Recargar {game.name}</h1></div>
+    <div className="gf">
+      {cover && <div className="gf-bg" style={{ backgroundImage: `url(${cover})` }} aria-hidden="true" />}
+
+      <div className="gf-grid">
+        {/* Columna izquierda: el juego */}
+        <aside className="gf-side">
+          <div className="gf-cover" style={{ background: `linear-gradient(135deg, ${game.color}99, ${game.color}1a)` }}>
+            {cover ? <img src={cover} alt="" /> : <span className="gf-emoji">{game.emoji}</span>}
+            <div className="gf-shade" />
+            <Link href="/tienda/" className="gf-chip left" aria-label="Volver a la tienda">← Volver</Link>
+            <span className="gf-chip right">⚡ Pago con QR</span>
+            <h1 className="gf-title">{game.name}</h1>
+          </div>
+          <p className="gf-desc">
+            Recarga {game.currency} de {game.name} de forma simple, en bolivianos y con pago por QR desde la app de tu banco.
+          </p>
+          <div className="gf-tags">
+            <span>Precios en Bs</span>
+            <span>Sin contraseña</span>
+            <span>Pago seguro</span>
+          </div>
+        </aside>
+
+        {/* Columna derecha: pasos */}
+        <div className="gf-main">
+          {view === 'select' && (
+            <>
+              <section className="gf-panel">
+                <header className="gf-ph"><span className="gf-n">1</span><h2>Datos de tu cuenta</h2></header>
+                <div className="gf-pb">
+                  <div className={`gf-fields ${game.zone ? 'two' : ''}`}>
+                    <label>ID de jugador
+                      <input value={playerId} inputMode="numeric" maxLength={20} placeholder="Ej. 123456789"
+                        onChange={(e) => { setPlayerId(e.target.value.replace(/\D/g, '')); setCheck({ status: 'idle' }); }} />
+                    </label>
+                    {game.zone && (
+                      <label>Zone ID
+                        <input value={zoneId} inputMode="numeric" maxLength={6} placeholder="Ej. 1234"
+                          onChange={(e) => { setZoneId(e.target.value.replace(/\D/g, '')); setCheck({ status: 'idle' }); }} />
+                      </label>
+                    )}
+                  </div>
+                  <p className={`gf-hint ${dataOk ? 'ok' : ''}`}>
+                    {dataOk ? '✓ Datos completos' : game.zone ? 'Ingresa tu ID y tu Zone ID' : 'Ingresa tu ID de jugador'}
+                  </p>
+                  <p className="gf-note">🔒 Revisa bien tus datos: la recarga se entrega a este ID y no se puede cambiar después. Nunca compartas tu contraseña.</p>
+                </div>
+              </section>
+
+              <section className="gf-panel">
+                <header className="gf-ph"><span className="gf-n">2</span><h2>Elige tu paquete</h2></header>
+                <div className="gf-pb">
+                  <div className="gf-packs">
+                    {packs.map((p) => (
+                      <button key={p.id} type="button" className={`gf-tile ${pack?.id === p.id ? 'sel' : ''}`} onClick={() => setPack(p)}>
+                        <b>{p.amount}</b>
+                        <span className="cur">{p.currency}</span>
+                        {p.bonus > 0 && <em>+{p.bonus} de regalo</em>}
+                        <strong>{formatBs(p.priceBs)}</strong>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              <div className="gf-bar">
+                <div className="info">
+                  <small>{pack ? 'Tu pedido' : 'Total'}</small>
+                  <b>{barHint}</b>
+                </div>
+                {pack && <span className="tot">{formatBs(pack.priceBs)}</span>}
+                <button className="btn" disabled={!ready} onClick={buy}>Comprar ahora</button>
+              </div>
+              <p className="gf-secure">🔒 Compra segura · Pagas con QR desde la app de tu banco</p>
+            </>
+          )}
+
+          {view === 'confirm' && pack && (
+            <RequireLogin>
+              <section className="gf-panel">
+                <header className="gf-ph"><span className="gf-n">3</span><h2>Confirma tu pedido</h2></header>
+                <div className="gf-pb">
+                  <div className="sum"><span>Juego</span><b>{game.name}</b></div>
+                  <div className="sum"><span>ID del jugador</span><b>{playerId}{game.zone ? ` (${zoneId})` : ''}</b></div>
+                  {check.status === 'checking' && <div className="sum"><span>Jugador</span><b>Verificando…</b></div>}
+                  {check.status === 'valid' && <div className="sum"><span>Jugador</span><b className="green">{check.name ?? 'Verificado'} ✓</b></div>}
+                  <div className="sum"><span>Producto</span><b>{packLabel(pack)}</b></div>
+                  <div className="sum"><span>Cliente</span><b>{profile?.fullName}</b></div>
+                  <hr />
+                  <div className="sum big"><span>Total a pagar</span><b className="green">{formatBs(pack.priceBs)}</b></div>
+                </div>
+              </section>
+              {check.status === 'invalid' && <p className="err">{check.message ?? 'No encontramos ese ID de jugador. Revísalo.'}</p>}
+              <div className="panel note">⚡ <b>Entrega:</b> recibirás tu recarga en tu cuenta de juego apenas se confirme el pago. Si hay alguna demora, la revisamos y la completamos manualmente.</div>
+              {err && <p className="err">{err}</p>}
+              <div className="btnrow">
+                <button className="btn ghost" onClick={() => setView('select')}>Atrás</button>
+                <button className="btn" disabled={busy || check.status === 'invalid' || check.status === 'checking'} onClick={createOrder}>
+                  {busy ? 'Creando pedido…' : 'Crear pedido'}
+                </button>
+              </div>
+              <p className="muted small center">Después de crear el pedido podrás pagarlo con QR.</p>
+            </RequireLogin>
+          )}
+        </div>
       </div>
-      <div className="steps-bar">{labels.map((_, i) => <i key={i} className={i < step ? 'on' : ''} />)}</div>
-      <p className="steplbl">Paso {step} de 3 · {labels[step - 1]}</p>
-
-      {step === 1 && (
-        <>
-          <div className="gbanner" style={{ background: `linear-gradient(135deg, ${game.color}73, ${game.color}1a)` }}>
-            {cover && <img className="gbcover" src={cover} alt="" />}
-            <div className="gbshade" />
-            <div className="gbtext">{!cover && <span className="gbem">{game.emoji}</span>}<div><b>{game.name}</b><small>Recarga de {game.currency}</small></div></div>
-          </div>
-          <h2 className="h2s">Elige tu paquete</h2>
-          <div className="packs">
-            {packs.map((p) => (
-              <button key={p.id} className={`pack ${pack?.id === p.id ? 'sel' : ''}`} onClick={() => setPack(p)}>
-                <span className="pico" style={{ background: `${game.color}30` }}>💎</span>
-                <span className="pm"><b>{p.amount} {p.currency}</b>{p.bonus > 0 && <small>+{p.bonus} de regalo</small>}</span>
-                <span className="pp">{formatBs(p.priceBs)}</span>
-              </button>
-            ))}
-          </div>
-          <button className="btn wide" disabled={!pack} onClick={() => setStep(2)}>Continuar</button>
-        </>
-      )}
-
-      {step === 2 && pack && (
-        <>
-          <div className="panel row2"><div><small className="muted">Paquete seleccionado</small><b>{packLabel(pack)}</b></div><b className="green">{formatBs(pack.priceBs)}</b></div>
-          <form className="form" onSubmit={(e) => { e.preventDefault(); if (idOk && zoneOk) { setStep(3); verify(); } }}>
-            <label>ID de jugador
-              <input value={playerId} inputMode="numeric" maxLength={20} placeholder="Ej. 123456789"
-                onChange={(e) => { setPlayerId(e.target.value.replace(/\D/g, '')); setCheck({ status: 'idle' }); }} />
-            </label>
-            {game.zone && (
-              <label>Zone ID
-                <input value={zoneId} inputMode="numeric" maxLength={6} placeholder="Ej. 1234"
-                  onChange={(e) => { setZoneId(e.target.value.replace(/\D/g, '')); setCheck({ status: 'idle' }); }} />
-              </label>
-            )}
-            <div className="panel note">🔒 Revisa bien tus datos: la recarga se entrega a este ID y no se puede cambiar después. Nunca compartas tu contraseña.</div>
-            <div className="btnrow">
-              <button type="button" className="btn ghost" onClick={() => setStep(1)}>Atrás</button>
-              <button className="btn" disabled={!idOk || !zoneOk}>Continuar</button>
-            </div>
-          </form>
-        </>
-      )}
-
-      {step === 3 && pack && (
-        <RequireLogin>
-          <div className="panel">
-            <div className="sum"><span>Juego</span><b>{game.name}</b></div>
-            <div className="sum"><span>ID del jugador</span><b>{playerId}{game.zone ? ` (${zoneId})` : ''}</b></div>
-            {check.status === 'checking' && <div className="sum"><span>Jugador</span><b>Verificando…</b></div>}
-            {check.status === 'valid' && <div className="sum"><span>Jugador</span><b className="green">{check.name ?? 'Verificado'} ✓</b></div>}
-            <div className="sum"><span>Producto</span><b>{packLabel(pack)}</b></div>
-            <div className="sum"><span>Cliente</span><b>{profile?.fullName}</b></div>
-            <hr />
-            <div className="sum big"><span>Total a pagar</span><b className="green">{formatBs(pack.priceBs)}</b></div>
-          </div>
-          {check.status === 'invalid' && <p className="err">{check.message ?? 'No encontramos ese ID de jugador. Revísalo.'}</p>}
-          <div className="panel note">⚡ <b>Entrega:</b> recibirás tu recarga en tu cuenta de juego apenas se confirme el pago. Si hay alguna demora, la revisamos y la completamos manualmente.</div>
-          {err && <p className="err">{err}</p>}
-          <div className="btnrow">
-            <button className="btn ghost" onClick={() => setStep(2)}>Atrás</button>
-            <button className="btn" disabled={busy || check.status === 'invalid' || check.status === 'checking'} onClick={createOrder}>
-              {busy ? 'Creando pedido…' : 'Crear pedido'}
-            </button>
-          </div>
-          <p className="muted small center">Después de crear el pedido podrás pagarlo con QR.</p>
-        </RequireLogin>
-      )}
     </div>
   );
 }
