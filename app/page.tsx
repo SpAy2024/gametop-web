@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BASE, SITE } from '@/lib/config';
 import { SEO_DESCRIPTION, SITE_URL } from '@/lib/seo';
-import ShopGrid from '@/components/ShopGrid';
-import HeroSlider from '@/components/HeroSlider';
+import HomeTop from '@/components/HomeTop';
+import PopularRow from '@/components/PopularRow';
+import ShopSearch from '@/components/ShopSearch';
+import home from '@/components/Home.module.css';
 
 // El enlace canónico va aquí (y no en el layout) para que cada página tenga el suyo.
 export const metadata: Metadata = { alternates: { canonical: `${SITE_URL}/` } };
@@ -84,33 +86,29 @@ export default function Home() {
             <img src={img('icono.png')} alt="" width={36} height={36} />
             GameTop Bolivia
           </a>
+          <div className={home.links}>
+            <a href="#juegos">Juegos</a>
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#descargar">App</a>
+            <a href="#faq">Ayuda</a>
+          </div>
           <Link className="btn" href="/tienda/">Comprar ahora</Link>
         </nav>
 
-        <header className="hero">
-          <div>
-            <span className="tag">RECARGAS EN BOLIVIANOS</span>
-            <h1>
-              Tus juegos, <em>al instante.</em>
-            </h1>
-            <p className="lead">
-              Elige tu juego, escribe tu ID de jugador y paga con el QR de tu banco. La recarga llega directo a tu
-              cuenta.
-            </p>
-            <div className="cta">
-              <Link className="btn" href="/tienda/">Recargar ahora</Link>
-              <a className="btn ghost" href="#descargar">Descargar la app</a>
-            </div>
-          </div>
-          <img src={img('02-paquetes.webp')} alt="Pantalla de paquetes de la app" />
-        </header>
+        <h1 className={home.srOnly}>GameTop Bolivia: recargas de juegos en Bolivia con pago QR</h1>
 
-        <HeroSlider />
+        <HomeTop />
 
         <section>
+          <h2>Populares</h2>
+          <p className="sub">Los juegos que más recargan nuestros clientes.</p>
+          <PopularRow />
+        </section>
+
+        <section id="juegos">
           <h2>Juegos disponibles</h2>
           <p className="sub">Con el bono de regalo ya incluido en cada paquete.</p>
-          <ShopGrid />
+          <ShopSearch />
         </section>
 
         <section id="como-funciona">
@@ -146,7 +144,7 @@ export default function Home() {
           )}
         </section>
 
-        <section className="faq">
+        <section className="faq" id="faq">
           <h2>Preguntas frecuentes</h2>
           <p className="sub" />
           {FAQ.map((f) => (

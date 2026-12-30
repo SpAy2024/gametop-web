@@ -21,6 +21,15 @@ interface Slide {
 
 const SLIDES: Slide[] = [
   {
+    tag: 'RECARGAS EN BOLIVIANOS',
+    title: 'Tus juegos, al instante.',
+    text: 'Elige tu juego, escribe tu ID de jugador y paga con el QR de tu banco. La recarga llega directo a tu cuenta.',
+    cta: 'Recargar ahora',
+    href: '/tienda/',
+    tone: 'green',
+    emoji: '🎯',
+  },
+  {
     tag: 'PAGA CON QR',
     title: 'Recarga en bolivianos, sin tarjeta',
     text: 'Elige tu paquete y paga desde la app de tu banco. Sin tarjetas internacionales.',

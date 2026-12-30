@@ -4,11 +4,20 @@ import Link from 'next/link';
 import { GAMES } from '@/lib/catalog';
 import { useGameMedia } from '@/lib/media';
 
-export default function ShopGrid() {
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+export default function ShopGrid({ query = '' }: { query?: string }) {
   const media = useGameMedia();
+  const q = norm(query);
+  const games = q ? GAMES.filter((g) => norm(`${g.name} ${g.currency}`).includes(q)) : GAMES;
+
+  if (games.length === 0) {
+    return <p className="sub">No encontramos ese juego. Prueba con otro nombre.</p>;
+  }
+
   return (
     <div className="shop">
-      {GAMES.map((g) => {
+      {games.map((g) => {
         const m = media[g.id];
         const img = m?.posterUrl ?? m?.coverUrl;
         return (
