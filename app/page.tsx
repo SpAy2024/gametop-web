@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BASE, SITE } from '@/lib/config';
 import { SEO_DESCRIPTION, SITE_URL } from '@/lib/seo';
 import ShopGrid from '@/components/ShopGrid';
+import HeroSlider from '@/components/HeroSlider';
 
 // El enlace canónico va aquí (y no en el layout) para que cada página tenga el suyo.
 export const metadata: Metadata = { alternates: { canonical: `${SITE_URL}/` } };
@@ -103,6 +104,8 @@ export default function Home() {
           </div>
           <img src={img('02-paquetes.webp')} alt="Pantalla de paquetes de la app" />
         </header>
+
+        <HeroSlider />
 
         <section>
           <h2>Juegos disponibles</h2>
