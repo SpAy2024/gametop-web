@@ -17,6 +17,7 @@ export const GAMES: Game[] = [
   { id: 'blood_strike', name: 'Blood Strike', emoji: '🩸', currency: 'Gold', color: '#F43F5E', zone: false },
   { id: 'onmyoji_arena', name: 'Onmyoji Arena', emoji: '🎴', currency: 'Jade', color: '#14B8A6', zone: false },
   { id: 'mobile_legends_adventure', name: 'Mobile Legends: Adventure', emoji: '🗡️', currency: 'M-Cash', color: '#F59E0B', zone: true },
+  { id: 'devil_may_cry', name: 'Devil May Cry: Peak of Combat', emoji: '😈', currency: 'Devil Gems', color: '#DC2626', zone: false },
 ];
 
 const ROWS: Record<string, Array<[number, number]>> = {
@@ -31,6 +32,7 @@ const ROWS: Record<string, Array<[number, number]>> = {
   blood_strike: [[51, 6], [100, 12], [300, 34], [500, 57], [1000, 114], [2000, 227], [5000, 568]],
   onmyoji_arena: [[60, 14], [300, 69], [680, 138], [1280, 275], [3280, 688], [6480, 1375]],
   mobile_legends_adventure: [[1499, 195], [1999, 254], [2999, 390], [4999, 605], [9999, 1209], [10999, 1321], [32999, 3996], [65999, 7991]],
+  devil_may_cry: [[60, 12], [300, 61], [680, 121], [1280, 241], [3280, 601], [6480, 1202]],
 };
 
 const BONUS: Record<string, Record<number, number>> = {
