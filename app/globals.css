@@ -231,3 +231,35 @@ input:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 3px rgba(53,208
 .gf-bar .btn{padding:14px 24px;white-space:nowrap}
 .gf-secure{text-align:center;color:var(--sec);font-size:.8rem;margin:10px 0 0}
 @media(max-width:520px){.gf-bar{flex-wrap:wrap}.gf-bar .info{flex-basis:60%}.gf-bar .btn{width:100%}.gf-title{font-size:1.5rem}}
+
+
+/* ======== Pantalla de pago con QR (estilo neón) ======== */
+.pv .paygrid{gap:22px;margin-top:20px}
+@media(min-width:760px){.pv .paygrid{grid-template-columns:380px 1fr}}
+.qrcard{position:relative;max-width:400px;border-radius:28px;padding:22px 20px 18px;background:linear-gradient(165deg,rgba(124,58,237,.18),rgba(20,25,34,.96) 45%);border:1px solid rgba(167,139,250,.45);box-shadow:0 0 0 1px rgba(124,58,237,.15),0 0 50px rgba(124,58,237,.28),0 30px 70px rgba(0,0,0,.5)}
+.qrtop{text-align:center}
+.pv-status{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:800;color:#F9A341;background:#F9A34120;border:1px solid #F9A34166;padding:5px 14px;border-radius:50px;margin-bottom:10px}
+.pv-status i{width:8px;height:8px;border-radius:50%;background:#F9A341;box-shadow:0 0 10px #F9A341;animation:pvp 1.4s infinite}
+@keyframes pvp{50%{opacity:.25}}
+.qrtop small{display:block;color:#C5CCDA;font-size:.85rem}
+.qrtop .amount{font-size:2.6rem;font-weight:900;letter-spacing:-1px;margin:2px 0 14px;background:linear-gradient(90deg,#3DE08B,#9BF0C4);-webkit-background-clip:text;color:transparent}
+.qrframe{position:relative;max-width:300px;padding:14px;border-radius:22px;background:#fff;box-shadow:0 0 0 3px #a78bfa,0 0 36px rgba(167,139,250,.55)}
+.pv-scan{position:absolute;left:10px;right:10px;top:12px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#8b5cf6,transparent);box-shadow:0 0 14px 3px rgba(139,92,246,.7);animation:pvs 2.6s ease-in-out infinite}
+@keyframes pvs{0%,100%{top:12px}50%{top:calc(100% - 15px)}}
+.qrtimer{margin:18px 0 6px}.qrtimer b{font-size:1.1rem}
+.bar{height:7px}.bar i{background:linear-gradient(90deg,#3DE08B,#1FB866)}
+.bar.low i{background:linear-gradient(90deg,#F9A341,#EF4444)}
+.qrcard .btn.wide{margin-top:14px}
+.howto{border-radius:26px;padding:24px;background:linear-gradient(160deg,#171e2a,#121720);border:1px solid var(--border)}
+.howto h2{font-size:1.3rem;margin-bottom:18px}
+.howto ol{gap:16px}
+.howto li{grid-template-columns:40px 1fr;gap:2px 14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid var(--border)}
+.howto li:before{width:40px;height:40px;background:linear-gradient(135deg,#3DE08B,#1FB866);color:#06140D;font-size:1.05rem}
+.howto li b{font-size:1.02rem}.howto li span{font-size:.88rem}
+.secure{border-radius:14px;padding:12px 14px;font-size:.86rem}
+.pv-load{padding:40px 16px}
+.pv-spin{width:44px;height:44px;margin:0 auto 14px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:var(--green);animation:pvr 1s linear infinite}
+@keyframes pvr{to{transform:rotate(360deg)}}
+.pv-ok{border-color:rgba(53,208,127,.5);box-shadow:0 0 40px rgba(53,208,127,.22)}
+.pv-ok .bigok{width:80px;height:80px;font-size:2.6rem;box-shadow:0 0 30px rgba(53,208,127,.45)}
+@media(prefers-reduced-motion:reduce){.pv-scan,.pv-status i,.pv-spin{animation:none}}

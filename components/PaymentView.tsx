@@ -83,14 +83,16 @@ function Inner({ orderId }: { orderId: string }) {
   const ss = String(left % 60).padStart(2, '0');
 
   return (
-    <div className="narrow wide">
+    <div className="narrow wide pv">
       <div className="phead"><Link href="/pedidos/" className="back" aria-label="Volver">←</Link>
         <div><h1 className="ptitle">Pagar con QR</h1><small className="muted">Pedido {orderCode(orderId)}</small></div></div>
 
-      {phase === 'loading' && <p className="muted center">Generando tu QR…</p>}
+      {phase === 'loading' && (
+        <div className="panel center pv-load"><div className="pv-spin" /><p className="muted">Generando tu QR…</p></div>
+      )}
       {phase === 'error' && (<div className="panel center"><p className="err">{msg}</p><button className="btn" onClick={requestQr}>Reintentar</button></div>)}
       {phase === 'notpending' && (<div className="panel center"><h2>Este pedido ya no está pendiente</h2><Link className="btn" href="/pedidos/">Ver mis pedidos</Link></div>)}
-      {phase === 'paid' && (<div className="panel center"><div className="bigok">✓</div><h2>¡Pago confirmado!</h2>
+      {phase === 'paid' && (<div className="panel center pv-ok"><div className="bigok">✓</div><h2>¡Pago confirmado!</h2>
         <p className="muted">Estamos enviando tu recarga a tu cuenta de juego. Puedes seguir el estado en tus pedidos.</p>
         <Link className="btn" href="/pedidos/">Ver mis pedidos</Link></div>)}
       {phase === 'expired' && (<div className="panel center"><h2>El QR venció</h2><p className="muted">Si ya pagaste, espera un momento: se confirma solo. Si no, genera uno nuevo.</p>
@@ -100,12 +102,16 @@ function Inner({ orderId }: { orderId: string }) {
         <div className="paygrid">
           <section className="qrcard">
             <div className="qrtop">
+              <span className="pv-status"><i />Esperando tu pago</span>
               <small>{order?.gameName} · {order?.packageDescription}</small>
               <div className="amount">{formatBs(qr.amount)}</div>
             </div>
-            <div className="qrframe"><img src={img(qr.qrImage)} alt={`Código QR para pagar ${formatBs(qr.amount)}`} /></div>
+            <div className="qrframe">
+              <img src={img(qr.qrImage)} alt={`Código QR para pagar ${formatBs(qr.amount)}`} />
+              <span className="pv-scan" aria-hidden="true" />
+            </div>
             <div className="qrtimer">
-              <div className="bar"><i style={{ width: `${Math.min(100, (left / ttl) * 100)}%` }} /></div>
+              <div className={`bar ${left < 120 ? 'low' : ''}`}><i style={{ width: `${Math.min(100, (left / ttl) * 100)}%` }} /></div>
               <span>Vence en <b>{mm}:{ss}</b></span>
             </div>
             <a className="btn ghost wide" download={`GameTop-${qr.orderCode || 'QR'}.png`} href={img(qr.qrImage)}>⬇ Guardar QR como imagen</a>
